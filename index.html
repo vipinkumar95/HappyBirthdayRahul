@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Rahul 🎂</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+ 
+    :root {
+      --text: #ffffff;
+      --accent: #f9a8d4;
+      --gold: #fde047;
+    }
+    body { min-height: 100vh; color: var(--text); transition: background 0.8s ease; }
+    body[data-theme="galaxy"] { background: radial-gradient(circle at top, #4c1d95, #1e1b4b 60%, #0f0a24); }
+    body[data-theme="sunset"] { background: linear-gradient(170deg, #fb7185 0%, #f472b6 35%, #a855f7 75%, #6d28d9 100%); }
+    body[data-theme="aurora"] { background: linear-gradient(180deg, #0f766e 0%, #1e3a8a 65%, #172554 100%); }
+
+    /* Decorative layer, shown only for the active theme */
+    #bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .fx { display: none; position: absolute; inset: 0; }
+    body[data-theme="galaxy"] .fx-stars { display: block; opacity: .6;
+      background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 120px 80px, #fde68a, transparent),
+        radial-gradient(2px 2px at 200px 150px, #fbcfe8, transparent);
+      background-size: 250px 250px; animation: twinkle 4s ease-in-out infinite alternate; }
+    body[data-theme="sunset"] .fx-sun { display: block;
+      background: radial-gradient(circle at 50% 0%, rgba(254, 240, 138, .85), transparent 55%);
+      animation: sunPulse 6s ease-in-out infinite alternate; }
+    body[data-theme="aurora"] .fx-aurora { display: block; }
+    .fx-aurora span { position: absolute; width: 70vw; height: 70vw; border-radius: 50%; filter: blur(90px); opacity: .45;
+      animation: drift 18s ease-in-out infinite alternate; }
+    .fx-aurora span:nth-child(1) { background: #5eead4; top: -20vh; left: -20vw; }
+    .fx-aurora span:nth-child(2) { background: #818cf8; bottom: -25vh; right: -20vw; animation-delay: -6s; }
+    .fx-aurora span:nth-child(3) { background: #34d399; top: 30vh; left: 30vw; animation-delay: -12s; }
+
+    /* =========================================================
+       2. ANIMATIONS
+       ========================================================= */
+    @keyframes twinkle { to { opacity: .25; } }
+    @keyframes sunPulse { to { opacity: .6; } }
+    @keyframes drift { to { transform: translate(8vw, 6vh) scale(1.1); } }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes wiggle { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+    @keyframes glow { 0%,100% { text-shadow: 0 0 10px #f472b6; } 50% { text-shadow: 0 0 25px #fde047; } }
+    @keyframes flicker { 0%,100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.15) rotate(2deg); } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    @keyframes rise {
+      0%   { transform: translate(0, 0) rotate(-3deg); }
+      50%  { transform: translate(28px, -55vh) rotate(3deg); }
+      100% { transform: translate(-12px, -120vh) rotate(-3deg); }
+    }
+    .anim-float  { animation: float 3s ease-in-out infinite; }
+    .anim-up     { animation: fadeUp .8s ease both; }
+    .anim-pop    { animation: pop .7s ease both; }
+    .anim-wiggle { animation: wiggle 1.5s ease-in-out infinite; }
+    .glow        { animation: glow 2s ease-in-out infinite; }
+    .flame       { animation: flicker .3s ease-in-out infinite alternate; }
+    .shake       { animation: shake .5s ease; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+    /* =========================================================
+       3. GIFT BOOK
+       ========================================================= */
+    .book-stage { perspective: 2000px; }
+    .book { position: relative; width: min(92vw, 440px); height: 640px; margin: 0 auto; }
+    .page, .cover {
+      position: absolute; inset: 0; transform-origin: left center;
+      transition: transform 1s cubic-bezier(.6,.05,.3,1);
+      backface-visibility: hidden; border-radius: 0 18px 18px 0; overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,.4);
+    }
+    .page.flipped { transform: rotateY(-180deg); }
+    .page-inner { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1.25rem 1.5rem 2.5rem; text-align: center; color: #1f2937; background: linear-gradient(180deg, var(--tint), #fffbeb); }
+    .page-title { color: var(--title); font-weight: 700; font-size: 1.2rem; line-height: 1.35; margin-top: .9rem; }
+    .page-text { margin-top: .6rem; font-size: .85rem; line-height: 1.5; color: #374151; overflow-y: auto; max-height: 230px; }
+    .page-text p + p { margin-top: .5rem; }
+    .page-num { position: absolute; bottom: .75rem; font-size: .7rem; color: #6b7280; }
+    .pt-pink    { --tint: #fce7f3; --ring: #f472b6; --title: #db2777; }
+    .pt-yellow  { --tint: #fef9c3; --ring: #facc15; --title: #ea580c; }
+    .pt-green   { --tint: #dcfce7; --ring: #4ade80; --title: #15803d; }
+    .pt-blue    { --tint: #dbeafe; --ring: #60a5fa; --title: #1d4ed8; }
+    .pt-fuchsia { --tint: #fae8ff; --ring: #e879f9; --title: #a21caf; }
+
+    /* Cover */
+    .cover { z-index: 200; cursor: pointer; background: linear-gradient(135deg, #db2777, #7c3aed); border-left: 10px solid #be185d; }
+    .cover.open { transform: rotateY(-180deg); }
+    .cover.is-locked { filter: grayscale(.6) brightness(.85); cursor: not-allowed; }
+    .cover-inner { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 24px; }
+    .cover-hint { margin-top: 2rem; font-size: .85rem; background: rgba(255,255,255,.2); border-radius: 9999px; padding: .5rem 1rem; }
+
+    /* Photos: any image size fits the frame */
+    .photo-box { position: relative; width: 11rem; height: 11rem; overflow: hidden; background: #fff;
+      border: 4px solid var(--ring); box-shadow: 0 10px 25px rgba(0,0,0,.2); }
+    .photo-box.round { border-radius: 9999px; }
+    .photo-box.rect  { border-radius: 1rem; }
+    .tilt-r { transform: rotate(3deg); }
+    .tilt-l { transform: rotate(-3deg); }
+    .photo-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+    .photo-img.fit { object-fit: contain; background: #f5f3ff; }
+    .photo-fallback { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font-size: 3rem; background: #fdf2f8; }
+    .photo-fallback.show { display: flex; }
+    .photo-upload { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 0; font-size: .7rem; text-align: center;
+      color: #fff; background: rgba(0,0,0,.55); cursor: pointer; }
+    .photo-upload input { display: none; }
+    .fit-btn { margin-top: .5rem; font-size: .7rem; padding: .25rem .75rem; border-radius: 9999px;
+      background: rgba(0,0,0,.08); color: #374151; border: 1px solid rgba(0,0,0,.15); cursor: pointer; }
+    .fit-btn:hover { background: rgba(0,0,0,.15); }
+
+    .book-nav button { cursor: pointer; }
+    .book-nav button:focus-visible, .cover:focus-visible, .theme-btn:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--gold); outline-offset: 3px; }
+
+    /* =========================================================
+       4. CAKE, CONFETTI, BALLOONS
+       ========================================================= */
+    .locked { filter: grayscale(.7); opacity: .6; }
+    .slice { transition: transform 1s ease, opacity 1s ease; }
+    .slice.show { opacity: 1; transform: translateX(40px) rotate(-8deg); }
+    .candle-flame.out { opacity: 0; transition: opacity .6s; }
+    .confetti-piece { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 999; pointer-events: none; animation: fall linear forwards; }
+
+    #balloons { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+    .balloon { position: absolute; bottom: -140px; width: 52px; height: 64px; border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+      opacity: .8; box-shadow: inset -8px -6px 0 rgba(0,0,0,.12); animation: rise linear infinite; }
+    .balloon::before { content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+      border: 5px solid transparent; border-top-color: currentColor; }
+    .balloon::after { content: ""; position: absolute; left: 50%; top: 12px; width: 12px; height: 12px;
+      background: rgba(255,255,255,.45); border-radius: 50%; }
+    .balloon .string { position: absolute; left: 50%; top: 100%; width: 1px; height: 80px; background: rgba(255,255,255,.45); }
+
+    /* Floating control bars */
+    .theme-bar { position: fixed; bottom: 1.25rem; left: 1.25rem; z-index: 50; display: flex; gap: .4rem; }
+    .theme-btn { padding: .45rem .8rem; border-radius: 9999px; font-size: .8rem; font-weight: 600;
+      background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.35); backdrop-filter: blur(6px); cursor: pointer; }
+    .theme-btn[aria-pressed="true"] { background: #fff; color: #1e1b4b; }
+  </style>
+</head>
+<body data-theme="galaxy" class="font-sans overflow-x-hidden">
+  <div id="bg-fx" aria-hidden="true">
+    <div class="fx fx-stars"></div>
+    <div class="fx fx-sun"></div>
+    <div class="fx fx-aurora"><span></span><span></span><span></span></div>
+  </div>
+  <div id="confetti" aria-hidden="true"></div>
+  <div id="balloons" aria-hidden="true"></div>
+
+  <!-- HERO + COUNTDOWN -->
+  <section class="min-h-screen flex flex-col items-center justify-center px-4 py-12 text-center">
+    <p class="tracking-widest uppercase text-sm anim-up opacity-90">Special Day · 19 December 2026</p>
+    <h1 class="text-4xl md:text-6xl font-extrabold mt-3 glow anim-pop">Happy Birthday<br><span class="text-yellow-300">Rahul</span> 🎂</h1>
+    <div class="mt-4 max-w-md opacity-95 anim-up">
+      <p>🎂 Happy Birthday! 🥳🎉</p>
+      <p class="mt-3">Wishing you a day filled with happiness, laughter, and beautiful memories. May all your dreams come true, and may this new year of your life bring you endless success, good health, love, and prosperity.</p>
+      <p class="mt-3">Keep smiling, keep shining, and always stay happy. Have an amazing birthday! ❤️🎁 💖</p>
+    </div>
+
+    <div id="countdown" class="grid grid-cols-4 gap-3 md:gap-5 mt-10 anim-up" role="timer" aria-live="off">
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-4 w-20 md:w-24 border border-white/20"><div id="d" class="text-3xl md:text-4xl font-bold">00</div><div class="text-xs uppercase mt-1">Days</div></div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-4 w-20 md:w-24 border border-white/20"><div id="h" class="text-3xl md:text-4xl font-bold">00</div><div class="text-xs uppercase mt-1">Hours</div></div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-4 w-20 md:w-24 border border-white/20"><div id="m" class="text-3xl md:text-4xl font-bold">00</div><div class="text-xs uppercase mt-1">Min</div></div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-4 w-20 md:w-24 border border-white/20"><div id="s" class="text-3xl md:text-4xl font-bold">00</div><div class="text-xs uppercase mt-1">Sec</div></div>
+    </div>
+    <p id="countMsg" class="mt-6 text-yellow-200 anim-up">The countdown to your special day has officially begun! 🎂⏳ Can't wait to celebrate your birthday, my dear brother-in-law! 🥳❤️</p>
+
+    <a href="#book" class="mt-10 px-8 py-3 rounded-full bg-gradient-to-r from-pink-500 to-yellow-400 text-indigo-950 font-bold shadow-lg hover:scale-105 transition anim-wiggle">📖 A Special Gift Awaits You ❤️</a>
+  </section>
+
+  <!-- BOOK -->
+  <section id="book" class="py-16 px-4">
+    <h2 class="text-center text-3xl font-bold text-pink-200 mb-2">Rahul's Book of Beautiful Memories ❤️</h2>
+    <p class="text-center opacity-90 mb-10">Cover par click karke kitaab kholo aur pages palat kar dekho</p>
+
+    <div class="book-stage">
+      <div class="book" id="book-wrap">
+        <div id="book-pages"></div>
+
+        <div id="cover" class="cover is-locked" role="button" tabindex="0" aria-label="Gift book. Countdown khatam hone par khulega.">
+          <div class="cover-inner anim-float">
+            <div class="text-6xl mb-4" aria-hidden="true">🎁</div>
+            <h3 class="text-3xl font-extrabold glow">Rahul Singh</h3>
+            <p class="mt-2 opacity-90">Birthday Gift Book</p>
+            <p id="cover-hint" class="cover-hint">🔒 12 baje (19 Dec) par khulega</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="book-nav flex items-center justify-center gap-4 mt-8" aria-label="Book navigation">
+        <button id="prev-btn" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20">⬅ Prev</button>
+        <span id="page-no" class="opacity-90 text-sm w-24 text-center" aria-live="polite">Cover</span>
+        <button id="next-btn" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20">Next ➡</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- CAKE -->
+  <section id="cake-section" class="py-16 px-4 text-center">
+    <h2 class="text-3xl font-bold text-yellow-300 mb-2">Birthday Cake Cutting 🎂</h2>
+    <p id="cakeMsg" class="opacity-90 mb-8">Countdown khatam hone par cake cut karne ka button khul jayega 🔒</p>
+
+    <div id="cakeWrap" class="relative mx-auto w-60 h-56 locked" aria-hidden="true">
+      <div class="absolute -top-14 left-0 right-0 flex justify-center gap-7">
+        <div class="relative"><span class="candle-flame flame absolute -top-5 left-1/2 -translate-x-1/2 text-xl">🔥</span><div class="w-2 h-9 bg-yellow-100 rounded mx-auto"></div></div>
+        <div class="relative"><span class="candle-flame flame absolute -top-5 left-1/2 -translate-x-1/2 text-xl">🔥</span><div class="w-2 h-9 bg-pink-100 rounded mx-auto"></div></div>
+        <div class="relative"><span class="candle-flame flame absolute -top-5 left-1/2 -translate-x-1/2 text-xl">🔥</span><div class="w-2 h-9 bg-sky-100 rounded mx-auto"></div></div>
+      </div>
+      <div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-b from-rose-300 to-rose-400 rounded-b-2xl shadow-xl"></div>
+      <div class="absolute bottom-16 left-3 right-3 h-16 bg-gradient-to-b from-amber-200 to-amber-300 rounded-b-xl shadow-lg"></div>
+      <div class="absolute bottom-28 left-8 right-8 h-14 bg-gradient-to-b from-pink-200 to-pink-300 rounded-t-2xl shadow-md"></div>
+      <div class="absolute bottom-[4.5rem] left-3 right-3 h-3 bg-white rounded-full opacity-90"></div>
+      <div class="absolute bottom-[7.5rem] left-8 right-8 h-3 bg-white rounded-full opacity-90"></div>
+      <div id="slice" class="slice opacity-0 absolute -right-16 bottom-4 w-20 h-16 bg-pink-200 rounded-lg shadow-lg flex items-center justify-center text-2xl">🍰</div>
+    </div>
+
+    <button id="cakeBtn" disabled class="mt-12 px-8 py-3 rounded-full bg-gray-500 text-white font-bold cursor-not-allowed transition">🔪 Cake Cut Karo</button>
+    <p id="cakeDone" class="mt-4 text-yellow-200 text-xl font-bold glow hidden">Happy Birthday Rahul Singh! 🥳🎉</p>
+  </section>
+
+  <footer class="text-center opacity-90 text-sm pb-28">Made with ❤️ for Rahul Singh · 19/12/2026</footer>
+
+  <!-- Theme switcher -->
+  <div class="theme-bar" role="group" aria-label="Background theme">
+    <button class="theme-btn" data-theme-name="galaxy" aria-pressed="true">🌌 Galaxy</button>
+    <button class="theme-btn" data-theme-name="sunset" aria-pressed="false">🌅 Sunset</button>
+    <button class="theme-btn" data-theme-name="aurora" aria-pressed="false">🌊 Aurora</button>
+  </div>
+
+  <!-- Music toggle -->
+  <button id="musicBtn" class="fixed bottom-5 right-5 z-50 px-5 py-3 rounded-full bg-white text-indigo-900 font-bold shadow-xl hover:scale-105 transition">🔇 Music On Karo</button>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------------- CONFIG & DATA ---------------- */
+  const TARGET = new Date(2026, 11, 19, 0, 0, 0).getTime();
+  const IS_TEST = new URLSearchParams(location.search).has('test'); // ?test => 8 sec mein countdown khatam
+  const END_MS = IS_TEST ? Date.now() + 8000 : TARGET;
+  const IMG_EXTS = ['PNG', 'png', 'jpg', 'jpeg', 'JPG'];
+  const THEME_KEY = 'bday-theme';
+
+  // Page text yahin se render hota hai: text badalna ho to sirf yahan badlo
+  const PAGES = [
+    {
+      n: 1, theme: 'pt-pink', shape: 'round', tilt: '',
+      title: 'Happy Birthday Rahul! 🎉', emoji: '🎂🎈🎁',
+      paras: [
+        'Happy Birthday, Rahul! 🎂❤️',
+        'Your journey is a true example of hard work, patience, and determination. You faced challenges, worked through difficult times, and finally earned your place in the police force. Your success makes the entire family proud.',
+        'May you continue to achieve great heights, serve with honesty and courage, and always keep your family smiling. Never forget how far you have come. Wishing you endless happiness, success, and strength in life. ❤️'
+      ]
+    },
+    {
+      n: 2, theme: 'pt-yellow', shape: 'rect', tilt: 'tilt-r',
+      title: '❤️ A Family Full of Love, Pride & Blessings ❤️', emoji: '🌟😊🌟',
+      paras: [
+        'Your achievements are not just your success; they are a matter of pride and happiness for our entire family. Your struggle and dedication have shown us that dreams can become reality with hard work.',
+        'May God bless you with a long, healthy, and successful life. May you always be surrounded by love, respect, and the happiness of your family. Keep making us proud! ❤️'
+      ]
+    },
+    {
+      n: 3, theme: 'pt-green', shape: 'round', tilt: '',
+      title: 'Celebrating Your Journey, Your Success & Your Dreams! ✨', emoji: '🎶🥳🎶',
+      paras: [
+        "You didn't get success easily; you fought for it, stayed strong through struggles, and proved your determination. Wearing the police uniform is not just an achievement; it is a responsibility that reflects your courage and dedication.",
+        'Keep moving forward, keep serving with pride, and never stop believing in yourself. May every new year bring bigger achievements and beautiful moments with your loved ones. Stay blessed! ❤️'
+      ]
+    },
+    {
+      n: 4, theme: 'pt-blue', shape: 'rect', tilt: 'tilt-l',
+      title: 'One Family, Countless Blessings & Endless Love! ❤️', emoji: '🚀💼🏆',
+      paras: [
+        'Life is a journey of struggles, sacrifices, and achievements, and your journey has been truly inspiring. Seeing you achieve your dream and become a police officer fills our hearts with happiness and pride.',
+        'May your life always be filled with peace, laughter, family love, and countless blessings. No matter how successful you become, always stay humble and close to the people who stood beside you during your difficult times.'
+      ]
+    },
+    {
+      n: 5, theme: 'pt-fuchsia', shape: 'round', tilt: '',
+      title: 'Your Success Is Our Pride, Your Happiness Is Our Prayer! 🥰', emoji: '🎂🍰🎉',
+      paras: [
+        'Today is not just about celebrating your birthday; it is also about celebrating the person you have become. Your hard work, struggles, and determination have brought you to a place where you can proudly wear the police uniform.',
+        'Remember, success is not only about achieving your dreams but also about staying connected to your roots and keeping your loved ones happy.',
+        'May you always have the courage to face challenges, the wisdom to make the right decisions, and the blessings of your family at every step of life. Keep shining, keep growing, and keep making us proud. Lots of love and best wishes! ❤️🎉'
+      ]
+    }
+  ];
+
+  const THEMES = ['galaxy', 'sunset', 'aurora'];
+
+  /* ---------------- HELPERS ---------------- */
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const escapeHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------------- STATE ---------------- */
+  let finished = false;     // countdown khatam hua ya nahi (gift lock isi se chalta hai)
+  let cur = -1;             // -1 = cover, 0..n-1 = pages
+  let cutDone = false;
+  let audioCtx = null;
+  const coverEl = $('cover');
+  const hintEl = $('cover-hint');
+
+  /* ================= THEME ================= */
+  function setTheme(name) {
+    if (!THEMES.includes(name)) name = THEMES[0];
+    document.body.dataset.theme = name;
+    document.querySelectorAll('.theme-btn').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.themeName === name)));
+    try { localStorage.setItem(THEME_KEY, name); } catch (_) { /* storage band ho to bhi chalega */ }
+  }
+
+  function initTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+    setTheme(saved || THEMES[0]);
+    document.querySelector('.theme-bar').addEventListener('click', e => {
+      const btn = e.target.closest('[data-theme-name]');
+      if (btn) setTheme(btn.dataset.themeName);
+    });
+  }
+
+  /* ================= BOOK ================= */
+  function renderBook() {
+    const host = $('book-pages');
+    host.innerHTML = PAGES.map((p, i) => `
+      <article class="page" style="z-index:${PAGES.length - i}" aria-label="Page ${i + 1} of ${PAGES.length}">
+        <div class="page-inner ${p.theme}">
+          <div class="anim-float flex flex-col items-center">
+            <div class="photo-box ${p.shape} ${p.tilt}">
+              <img class="photo-img" data-n="${p.n}" data-idx="0" src="assets/${p.n}.${IMG_EXTS[0]}" alt="Rahul, photo ${p.n}">
+              <div class="photo-fallback">📸</div>
+              <label class="photo-upload">📷 Photo badlo
+                <input type="file" accept="image/*" data-photo>
+              </label>
+            </div>
+            <button class="fit-btn" data-fit>Fit ⇄ Crop</button>
+          </div>
+          <h3 class="page-title anim-up">${escapeHtml(p.title)}</h3>
+          <div class="page-text anim-up">
+            ${p.paras.map(t => `<p>${escapeHtml(t)}</p>`).join('')}
+          </div>
+          <div class="mt-3 text-2xl anim-wiggle" aria-hidden="true">${p.emoji}</div>
+          <p class="page-num">Page ${i + 1} / ${PAGES.length}</p>
+        </div>
+      </article>`).join('');
+
+    host.querySelectorAll('.photo-img').forEach(img =>
+      img.addEventListener('error', onPhotoError));
+    host.querySelectorAll('.page').forEach((el, i) =>
+      el.addEventListener('click', () => { if (i === cur) nextPage(); }));
+  }
+
+  function layoutBook() {
+    document.querySelectorAll('.page').forEach((p, i) => {
+      p.classList.toggle('flipped', i < cur);
+      p.style.zIndex = i < cur ? i + 1 : PAGES.length - i;
+    });
+    $('page-no').textContent = cur < 0 ? 'Cover' : `Page ${cur + 1} / ${PAGES.length}`;
+  }
+
+  // Locked gift par awaaz: browser ki speech API se message bolega
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'hi-IN';   // Hindi voice na ho to browser ki default voice bolegi
+    utter.rate = 0.95;
+    speechSynthesis.cancel(); // purani awaaz rok do, taaki baar-baar click par overlap na ho
+    speechSynthesis.speak(utter);
+  }
+
+  // Gift lock: countdown khatam hone tak kitaab nahi khulegi
+  function openBook() {
+    if (!finished) {
+      coverEl.classList.remove('shake');
+      void coverEl.offsetWidth; // animation restart
+      coverEl.classList.add('shake');
+      hintEl.textContent = '⏳ Abhi lock hai, 12 baje khulega!';
+      speak('Mr. Rahul, 12 baje open karna.');
+      return;
+    }
+    if (cur === -1) {
+      coverEl.classList.add('open');
+      cur = 0;
+      setTimeout(layoutBook, 300);
+    }
+  }
+
+  function nextPage() {
+    if (cur === -1) return openBook();
+    if (cur < PAGES.length - 1) { cur++; layoutBook(); }
+  }
+
+  function prevPage() {
+    if (cur > 0) { cur--; layoutBook(); }
+    else if (cur === 0) { cur = -1; coverEl.classList.remove('open'); layoutBook(); }
+  }
+
+  function initBook() {
+    renderBook();
+    coverEl.addEventListener('click', openBook);
+    coverEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(); }
+    });
+    $('next-btn').addEventListener('click', nextPage);
+    $('prev-btn').addEventListener('click', prevPage);
+    document.addEventListener('keydown', e => {
+      if (e.target.matches('input, textarea')) return;
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+    layoutBook();
+  }
+
+  /* ================= PHOTOS ================= */
+  // Koi bhi size/aspect ratio: frame mein cover ho jaati hai, "Fit" se poori dikhti hai
+  function onPhotoError(e) {
+    const img = e.currentTarget;
+    const n = img.dataset.n;
+    const next = Number(img.dataset.idx) + 1;
+    if (next < IMG_EXTS.length) {          // agla extension try karo (5.PNG -> 5.png -> 5.jpg ...)
+      img.dataset.idx = next;
+      img.src = `assets/${n}.${IMG_EXTS[next]}`;
+      return;
+    }
+    img.hidden = true;
+    img.parentElement.querySelector('.photo-fallback').classList.add('show');
+  }
+
+  function onPhotoChosen(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const img = input.closest('.photo-box').querySelector('.photo-img');
+    if (img.dataset.blob) URL.revokeObjectURL(img.dataset.blob); // purani memory free karo
+    img.dataset.blob = URL.createObjectURL(file);
+    img.src = img.dataset.blob;
+    img.hidden = false;
+    img.parentElement.querySelector('.photo-fallback').classList.remove('show');
+  }
+
+  function initPhotos() {
+    document.addEventListener('change', e => {
+      if (e.target.matches('input[data-photo]')) onPhotoChosen(e.target);
+    });
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('[data-fit]');
+      if (!btn) return;
+      btn.closest('.anim-float').querySelector('.photo-img').classList.toggle('fit');
+    });
+  }
+
+  /* ================= COUNTDOWN ================= */
+  function tick() {
+    const diff = END_MS - Date.now();
+    if (diff <= 0) { finish(); return; }
+    $('d').textContent = pad(Math.floor(diff / 86400000));
+    $('h').textContent = pad(Math.floor(diff / 3600000) % 24);
+    $('m').textContent = pad(Math.floor(diff / 60000) % 60);
+    $('s').textContent = pad(Math.floor(diff / 1000) % 60);
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    clearInterval(timerId);
+    ['d', 'h', 'm', 's'].forEach(id => { $(id).textContent = '00'; });
+    $('countMsg').textContent = '🎉 Birthday aa gaya! Cake cutting karo! 🎉';
+
+    // Gift book unlock
+    coverEl.classList.remove('is-locked');
+    hintEl.textContent = '👆 Tap to open';
+
+    // Cake unlock
+    const btn = $('cakeBtn');
+    btn.disabled = false;
+    btn.className = 'mt-12 px-8 py-3 rounded-full bg-gradient-to-r from-pink-500 to-yellow-400 text-indigo-950 font-bold shadow-lg hover:scale-105 transition anim-wiggle';
+    $('cakeWrap').classList.remove('locked');
+    $('cakeWrap').setAttribute('aria-hidden', 'false');
+    $('cakeMsg').textContent = 'Cake ready hai! Button dabao aur cake cut karo 🎂';
+
+    burstConfetti(120);
+    playSong();
+    $('cake-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  const timerId = setInterval(tick, 1000);
+  tick();
+
+  /* ================= CAKE ================= */
+  function cutCake() {
+    if (cutDone) { playSong(); burstConfetti(60); return; }
+    cutDone = true;
+    document.querySelectorAll('.candle-flame').forEach(f => f.classList.add('out'));
+    $('slice').classList.add('show');
+    $('cakeDone').classList.remove('hidden');
+    $('cakeBtn').textContent = '🎂 Dobara Gaana Bajao';
+    burstConfetti(180);
+    playSong();
+  }
+
+  /* ================= CONFETTI ================= */
+  function burstConfetti(count) {
+    const colors = ['#f472b6', '#fde047', '#a78bfa', '#34d399', '#60a5fa', '#fb7185'];
+    const box = $('confetti');
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+      el.style.animationDelay = Math.random() * 0.8 + 's';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 5500);
+    }
+  }
+
+  /* ================= MUSIC (Web Audio: "Happy Birthday to You") ================= */
+  const NOTE = { A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G4: 392, G5: 783.99 };
+  const SONG = [ // [note, beats]
+    ['G4', .5], ['G4', .5], ['A4', 1], ['G4', 1], ['C5', 1], ['B4', 2],
+    ['G4', .5], ['G4', .5], ['A4', 1], ['G4', 1], ['D5', 1], ['C5', 2],
+    ['G4', .5], ['G4', .5], ['G5', 1], ['E5', 1], ['C5', 1], ['B4', 1], ['A4', 2],
+    ['F5', .5], ['F5', .5], ['E5', 1], ['C5', 1], ['D5', 1], ['C5', 2]
+  ];
+
+  function getAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playSong() {
+    try {
+      const ctx = getAudio();
+      const BEAT = 0.42;
+      let t = ctx.currentTime + 0.1;
+      SONG.forEach(([note, beats]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = NOTE[note];
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.35, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + beats * BEAT * 0.95);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + beats * BEAT);
+        t += beats * BEAT;
+      });
+    } catch (err) { console.warn('Audio not available', err); }
+  }
+
+  function initMusic() {
+    $('musicBtn').addEventListener('click', e => {
+      getAudio();                       // browser ki user-gesture policy ke liye
+      const btn = e.currentTarget;
+      btn.textContent = '🎵 Gaana Bajao';
+      btn.onclick = null;
+      btn.addEventListener('click', playSong);
+      playSong();
+    }, { once: true });
+  }
+
+  /* ================= BALLOONS ================= */
+  function createBalloons() {
+    const box = $('balloons');
+    const colors = ['#f472b6', '#fde047', '#a78bfa', '#34d399', '#60a5fa', '#fb7185', '#fb923c'];
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('div');
+      const color = colors[i % colors.length];
+      b.className = 'balloon';
+      b.style.background = `radial-gradient(circle at 35% 30%, #ffffff55, ${color} 45%, ${color}cc)`;
+      b.style.color = color;
+      b.style.left = (Math.random() * 96) + 'vw';
+      b.style.zoom = 0.7 + Math.random() * 0.7;
+      b.style.animationDuration = (14 + Math.random() * 12) + 's';
+      b.style.animationDelay = (-Math.random() * 20) + 's';
+      const string = document.createElement('div');
+      string.className = 'string';
+      b.appendChild(string);
+      box.appendChild(b);
+    }
+  }
+
+  /* ================= INIT ================= */
+  initTheme();
+  initBook();
+  initPhotos();
+  initMusic();
+  createBalloons();
+  $('cakeBtn').addEventListener('click', cutCake);
+})();
+</script>
+</body>
+</html>
